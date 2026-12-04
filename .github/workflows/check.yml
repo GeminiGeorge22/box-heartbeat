@@ -1,0 +1,30 @@
+name: check
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check LAST_BEAT
+        env:
+          LAST_BEAT: ${{ vars.LAST_BEAT }}
+        run: |
+          if [ -z "$LAST_BEAT" ]; then
+            echo "LAST_BEAT is empty"; exit 1
+          fi
+          case "$LAST_BEAT" in
+            *[!0-9]*) echo "LAST_BEAT is not an integer"; exit 1 ;;
+          esac
+          if [ "${#LAST_BEAT}" -gt 12 ]; then
+            echo "LAST_BEAT is not a plausible epoch"; exit 1
+          fi
+          now=$(date +%s)
+          age=$((now - 10#$LAST_BEAT))
+          if [ "$age" -gt 7200 ]; then
+            echo "LAST_BEAT is stale: ${age}s old (limit 7200s)"; exit 1
+          fi
+          echo "OK: LAST_BEAT is ${age}s old"
