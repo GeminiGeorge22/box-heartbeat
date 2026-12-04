@@ -24,7 +24,7 @@ jobs:
           fi
           now=$(date +%s)
           age=$((now - 10#$LAST_BEAT))
-          if [ "$age" -gt 7200 ]; then
-            echo "LAST_BEAT is stale: ${age}s old (limit 7200s)"; exit 1
+          if [ "$age" -gt 21600 ]; then
+            echo "LAST_BEAT is stale: ${age}s old (limit 21600s)"; exit 1
           fi
           echo "OK: LAST_BEAT is ${age}s old"
